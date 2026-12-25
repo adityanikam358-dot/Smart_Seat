@@ -2,9 +2,10 @@ from flask import Flask, render_template, request, redirect, url_for, flash
 import sqlite3
 from pathlib import Path
 from collections import defaultdict
+import os
 
 app = Flask(__name__)
-app.secret_key = "replace-this-with-a-random-secret-key"
+app.secret_key = os.environ.get("SECRET_KEY", "development-key")
 DB_PATH = Path(__file__).with_name("seatsmart.db")
 
 
@@ -258,6 +259,8 @@ def clear_seating():
     return redirect(url_for("seating"))
 
 
+# Initialize database when the application starts
+init_db()
+
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True)
+    app.run(debug=False)
