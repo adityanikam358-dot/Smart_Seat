@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Students · SeatSmart{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">DIRECTORY</p>
+    <h1>Students</h1>
+    <p class="muted">Add students from all classes taking the exam.</p>
+  </div>
+</div>
+<section class="panel form-panel">
+  <h2>Add a student</h2>
+  <form method="post" class="form-grid">
+    <label>Roll number<input name="roll_no" placeholder="e.g. FY-001" required maxlength="40"></label>
+    <label>Student name<input name="name" placeholder="Full name" required maxlength="100"></label>
+    <label>Class / division<input name="class_name" placeholder="e.g. FYBSc-A" required maxlength="80"></label>
+    <div class="form-action"><button class="button primary" type="submit">+ Add student</button></div>
+  </form>
+</section>
+<section class="panel">
+  <div class="section-heading">
+    <h2>All students <span class="count">{{ students|length }}</span></h2>
+  </div>
+  {% if students %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Roll number</th>
+          <th>Name</th>
+          <th>Class</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ s.roll_no }}</td>
+          <td>{{ s.name }}</td>
+          <td><span class="pill">{{ s.class_name }}</span></td>
+          <td>
+            <form method="post" action="{{ url_for('delete_student', student_id=s.id) }}"
+              data-confirm="Delete this student?"><button class="button danger small" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">No students added yet.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Exam rooms · SeatSmart{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">VENUE SETUP</p>
+    <h1>Exam rooms</h1>
+    <p class="muted">Define the physical layout and available seats for each room.</p>
+  </div>
+</div>
+<section class="panel form-panel">
+  <h2>Add an exam room</h2>
+  <form method="post" class="form-grid">
+    <label>Room name<input name="room_name" placeholder="e.g. Hall A" required maxlength="80"></label>
+    <label>Number of rows<input name="rows_count" type="number" min="1" max="100" placeholder="enter rows"
+        required></label>
+    <label>Seats per row<input name="seats_per_row" type="number" min="1" max="100" placeholder="enter seats"
+        required></label>
+    <div class="form-action"><button class="button primary" type="submit">+ Add room</button></div>
+  </form>
+  <p class="hint">Capacity is calculated as rows × seats per row.</p>
+</section>
+<section class="panel">
+  <div class="section-heading">
+    <h2>Configured rooms <span class="count">{{ rooms|length }}</span></h2>
+  </div>
+  {% if rooms %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Room</th>
+          <th>Layout</th>
+          <th>Capacity</th>
+          <th>Allocated</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rooms %}<tr>
+          <td>{{ r.room_name }}</td>
+          <td>{{ r.rows_count }} × {{ r.seats_per_row }}</td>
+          <td>{{ r.rows_count * r.seats_per_row }}</td>
+          <td>{{ r.used_seats }}</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_room', room_id=r.id) }}" data-confirm="Delete this room?">
+              <button class="button danger small" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">No rooms added yet.</p>{% endif %}
+</section>
+{% endblock %}

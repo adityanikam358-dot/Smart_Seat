@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Seating plan · SeatSmart{% endblock %}
+{% block content %}
+<div class="page-heading print-hide">
+  <div>
+    <p class="eyebrow">AUTOMATED ALLOCATION</p>
+    <h1>Seating plan</h1>
+    <p class="muted">{{ total_allocated }} students currently allocated.</p>
+  </div>
+  <div class="heading-actions"><button class="button secondary" onclick="window.print()">Print plan</button>
+    <form action="{{ url_for('generate') }}" method="post"><button class="button primary"
+        type="submit">Regenerate</button></form>
+    <form action="{{ url_for('clear_seating') }}" method="post" data-confirm="Clear all seating allocations?"><button
+        class="button danger" type="submit">Clear plan</button></form>
+  </div>
+</div>
+{% if not total_allocated %}
+<section class="panel empty-state">
+  <div class="empty-icon">▦</div>
+  <h2>No seating plan yet</h2>
+  <p>Add students and rooms, then generate a seating plan.</p><a class="button primary"
+    href="{{ url_for('index') }}">Back to dashboard</a>
+</section>
+{% else %}
+{% for plan in plans %}
+<section class="panel room-plan">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">EXAM ROOM</p>
+      <h2>{{ plan.room.room_name }}</h2>
+    </div><span class="pill">{{ plan.assigned }} / {{ plan.room.rows_count * plan.room.seats_per_row }} seats</span>
+  </div>
+  <div class="front-label">FRONT / INVIGILATOR</div>
+  <div class="seat-grid" style="--columns: {{ plan.room.seats_per_row }}">
+    {% for row in plan.rows %}
+    {% for seat in row %}
+    {% if seat %}
+    <div class="seat occupied"><strong>{{ seat.roll_no }}</strong><span>{{ seat.name }}</span><small>{{ seat.class_name
+        }}</small><em>R{{ seat.row_no }} · S{{ seat.seat_no }}</em></div>
+    {% else %}
+    <div class="seat vacant"><strong>Vacant</strong><span>Row {{ loop.index }}</span></div>
+    {% endif %}
+    {% endfor %}
+    {% endfor %}
+  </div>
+  <p class="hint">Seat labels show row and seat number. Blank seats are unallocated.</p>
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}
